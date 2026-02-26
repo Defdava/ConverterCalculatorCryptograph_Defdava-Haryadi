@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<title>Kalkulator Enkripsi Dekripsi</title>
+<style>
+:root {
+  --color-1: #202060;
+  --color-2: #602080;
+  --color-3: #b030b0;
+  --color-4: #6c91bf;
+  --color-5: #5bc8af;
+  --bg-light: linear-gradient(135deg, #f0f4ff, #e6f0fa);
+  --text-light: #1a1a3d;
+  --card-light: rgba(255, 255, 255, 0.92);
+  --input-bg-light: #ffffff;
+  --input-border-light: #d0d8ff;
+  --shadow-light: 0 8px 32px rgba(32,32,96,0.12);
+  --bg-dark: linear-gradient(135deg, #0f0f2a, #180d2e);
+  --text-dark: #e0d8ff;
+  --card-dark: rgba(32, 32, 80, 0.78);
+  --input-bg-dark: #1a173f;
+  --input-border-dark: #5c4a8a;
+  --shadow-dark: 0 12px 40px rgba(0,0,0,0.6);
+  --bg: var(--bg-dark);
+  --text: var(--text-dark);
+  --card: var(--card-dark);
+  --input-bg: var(--input-bg-dark);
+  --input-border: var(--input-border-dark);
+  --shadow: var(--shadow-dark);
+}
+[data-theme="light"] {
+  --bg: var(--bg-light);
+  --text: var(--text-light);
+  --card: var(--card-light);
+  --input-bg: var(--input-bg-light);
+  --input-border: var(--input-border-light);
+  --shadow: var(--shadow-light);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: system-ui, -apple-system, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 30px 20px;
+  transition: background 0.6s ease, color 0.6s ease;
+}
+.container {
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  padding: 32px;
+  border-radius: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(108,145,191,0.18);
+  transition: all 0.4s ease;
+  animation: fadeIn 0.8s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+h2 {
+  text-align: center;
+  margin-bottom: 28px;
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  background: linear-gradient(90deg, var(--color-1) 0%, var(--color-2) 20%, var(--color-3) 40%, var(--color-4) 60%, var(--color-5) 80%, var(--color-1) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200% 100%;
+  animation: gradientFlow 6s linear infinite;
+}
+@keyframes gradientFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: -200% 50%; }
+}
+label { display: block; margin: 16px 0 6px; font-weight: 500; color: var(--color-4); }
+select, input[type="text"], textarea {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border: 2px solid var(--input-border);
+  border-radius: 10px;
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+select:focus, input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--color-5);
+  box-shadow: 0 0 0 3px rgba(91,200,175,0.25);
+}
+textarea { min-height: 120px; resize: vertical; }
+.button-group {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0 28px;
+}
+button {
+  flex: 1;
+  padding: 14px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+button.encrypt { background: linear-gradient(90deg, var(--color-2), var(--color-3)); color: white; }
+button.decrypt { background: linear-gradient(90deg, var(--color-4), var(--color-5)); color: white; }
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+.theme-toggle, .help-toggle {
+  position: fixed;
+  top: 20px;
+  background: rgba(108,145,191,0.2);
+  border: none;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  font-size: 1.4rem;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: all 0.3s ease;
+}
+.theme-toggle { right: 20px; }
+.help-toggle { right: 80px; }
+.theme-toggle:hover, .help-toggle:hover {
+  background: rgba(91,200,175,0.35);
+  transform: scale(1.1);
+}
+.result-container {
+  margin-top: 20px;
+  padding: 18px;
+  background: rgba(0,0,0,0.08);
+  border-radius: 12px;
+  border: 1px dashed var(--color-4);
+  min-height: 80px;
+  white-space: pre-wrap;
+  animation: fadeInResult 0.7s ease-out;
+}
+@keyframes fadeInResult {
+  from { opacity:0; transform:scale(0.96); }
+  to { opacity:1; transform:scale(1); }
+}
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+.modal-content {
+  background: var(--card);
+  color: var(--text);
+  max-width: 540px;
+  width: 90%;
+  padding: 28px;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  position: relative;
+  border: 1px solid var(--color-5);
+}
+.close-btn {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  font-size: 2rem;
+  cursor: pointer;
+  color: var(--color-4);
+  transition: color 0.2s;
+}
+.close-btn:hover { color: var(--color-5); }
+.modal h3 { color: var(--color-3); margin-bottom: 20px; text-align: center; }
+.modal ul { list-style: none; margin: 16px 0; }
+.modal li { margin: 12px 0; padding-left: 24px; position: relative; }
+.modal li::before { content: "→"; position: absolute; left: 0; color: var(--color-5); font-weight: bold; }
+.modal code {
+  background: rgba(0,0,0,0.2);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'Consolas', monospace;
+}
+@media (max-width: 500px) {
+  .button-group { flex-direction: column; }
+  button { padding: 16px; }
+  .help-toggle { right: 75px; }
+}
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()" title="Ganti tema">☀️/🌙</button>
+<button class="help-toggle" onclick="showTutorial()" title="Buka tutorial">?</button>
+
+<div class="container">
+  <h2>Kalkulator Enkripsi - Dekripsi</h2>
+  <label>Pilih Cipher:</label>
+  <select id="cipher">
+    <option value="vigenere">Vigenère</option>
+    <option value="affine">Affine</option>
+    <option value="playfair">Playfair</option>
+    <option value="hill">Hill (2×2)</option>
+    <option value="hill3">Hill 3×3</option>
+    <option value="hill4">Hill 4×4</option>
+    <option value="hill5">Hill 5×5</option>
+    <option value="enigma">Enigma (sederhana 3-rotor)</option>
+  </select>
+
+  <label>Plaintext / Ciphertext:</label>
+  <textarea id="text" placeholder="Ketik teks di sini..."></textarea>
+
+  <label>Key:</label>
+  <input type="text" id="key" placeholder="Masukkan kunci (lihat tutorial)">
+
+  <div class="button-group">
+    <button class="encrypt" onclick="process('encrypt')">Encrypt</button>
+    <button class="decrypt" onclick="process('decrypt')">Decrypt</button>
+  </div>
+
+  <h3>Hasil:</h3>
+  <div class="result-container" id="result"></div>
+</div>
+
+<!-- Modal Tutorial -->
+<div id="tutorialModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeTutorial()">×</span>
+    <h3>Cara Menggunakan Kalkulator Enkripsi</h3>
+    <p>Ikuti langkah-langkah berikut agar hasil akurat:</p>
+    <ul>
+      <li>Pilih jenis cipher dari dropdown.</li>
+      <li>Masukkan teks di kolom Plaintext/Ciphertext.</li>
+      <li>Format <strong>key</strong> sesuai cipher:</li>
+      <ul style="margin:8px 0 8px 32px; font-size:0.95rem;">
+        <li><strong>Vigenère</strong> → kata apa saja (huruf saja)</li>
+        <li><strong>Affine</strong> → <code>a,b</code> (contoh: <code>5,8</code>) — a koprima 26</li>
+        <li><strong>Playfair</strong> → kata apa saja (J jadi I)</li>
+        <li><strong>Hill 2×2</strong> → <code>a,b,c,d</code> (contoh: <code>6,24,13,16</code>)</li>
+        <li><strong>Hill 3×3 / 4×4 / 5×5</strong> → 9 / 16 / 25 angka dipisah koma</li>
+        <li><strong>Enigma</strong> → 3 angka 0–25 dipisah koma (contoh: <code>0,17,4</code>)</li>
+      </ul>
+      <li>Klik Encrypt atau Decrypt.</li>
+      <li>Hasil hanya huruf A–Z (tanpa spasi, angka, tanda baca).</li>
+    </ul>
+    <p style="margin-top:24px; text-align:center; font-size:0.9rem; opacity:0.8;">
+      Semua proses dilakukan di browser (offline, tanpa server).
+    </p>
+  </div>
+</div>
+
+<script>
+// Theme toggle
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute("data-theme");
+  html.setAttribute("data-theme", current === "light" ? "dark" : "light");
+  localStorage.setItem("theme", html.getAttribute("data-theme"));
+}
+const savedTheme = localStorage.getItem("theme");
+if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+
+// Modal control
+function showTutorial() {
+  document.getElementById("tutorialModal").style.display = "flex";
+}
+function closeTutorial() {
+  document.getElementById("tutorialModal").style.display = "none";
+}
+if (!localStorage.getItem("hasSeenTutorial")) {
+  showTutorial();
+  localStorage.setItem("hasSeenTutorial", "true");
+}
+window.onclick = function(event) {
+  if (event.target === document.getElementById("tutorialModal")) closeTutorial();
+};
+
+// Helpers
+function cleanText(text) {
+  return text.toUpperCase().replace(/[^A-Z]/g, '');
+}
+
+function mod(a, m = 26) {
+  return (a % m + m) % m;
+}
+
+function modInverse(a, m = 26) {
+  a = mod(a, m);
+  for (let x = 1; x < m; x++) {
+    if (mod(a * x, m) === 1) return x;
+  }
+  throw new Error("Tidak ada modular inverse (harus koprima dengan 26)");
+}
+
+// Vigenère
+function vigenere(text, key, decrypt = false) {
+  text = cleanText(text);
+  key = cleanText(key);
+  if (!key) return "(masukkan key)";
+  let result = "";
+  for (let i = 0; i < text.length; i++) {
+    let t = text.charCodeAt(i) - 65;
+    let k = key.charCodeAt(i % key.length) - 65;
+    let shift = decrypt ? -k : k;
+    result += String.fromCharCode(mod(t + shift) + 65);
+  }
+  return result;
+}
+
+// Affine
+function affine(text, keyStr, decrypt = false) {
+  text = cleanText(text);
+  const parts = keyStr.split(',').map(n => Number(n.trim()));
+  if (parts.length !== 2 || isNaN(parts[0]) || isNaN(parts[1])) {
+    throw new Error("Affine key: a,b (contoh: 5,8)");
+  }
+  const [a, b] = parts;
+  let result = "";
+  if (decrypt) {
+    const aInv = modInverse(a);
+    for (let c of text) {
+      let x = c.charCodeAt(0) - 65;
+      result += String.fromCharCode(mod(aInv * (x - b)) + 65);
+    }
+  } else {
+    for (let c of text) {
+      let x = c.charCodeAt(0) - 65;
+      result += String.fromCharCode(mod(a * x + b) + 65);
+    }
+  }
+  return result;
+}
+
+// Playfair
+function generateMatrix(key) {
+  key = cleanText(key).replace(/J/g, 'I');
+  let alphabet = "ABCDEFGHIKLMNOPQRSTUVWXYZ";
+  let used = "";
+  let matrix = [];
+  for (let c of key + alphabet) {
+    if (!used.includes(c)) {
+      used += c;
+      matrix.push(c);
+    }
+  }
+  return matrix;
+}
+
+function playfair(text, key, decrypt = false) {
+  text = cleanText(text).replace(/J/g, 'I');
+  if (text.length % 2 === 1) text += 'X';
+  if (!key) return "(masukkan key)";
+  let matrix = generateMatrix(key);
+  let result = "";
+  for (let i = 0; i < text.length; i += 2) {
+    let a = text[i], b = text[i + 1];
+    let posA = matrix.indexOf(a), posB = matrix.indexOf(b);
+    let r1 = Math.floor(posA / 5), c1 = posA % 5;
+    let r2 = Math.floor(posB / 5), c2 = posB % 5;
+    if (r1 === r2) {
+      c1 = mod(c1 + (decrypt ? -1 : 1), 5);
+      c2 = mod(c2 + (decrypt ? -1 : 1), 5);
+    } else if (c1 === c2) {
+      r1 = mod(r1 + (decrypt ? -1 : 1), 5);
+      r2 = mod(r2 + (decrypt ? -1 : 1), 5);
+    } else {
+      [c1, c2] = [c2, c1];
+    }
+    result += matrix[r1 * 5 + c1] + matrix[r2 * 5 + c2];
+  }
+  return result;
+}
+
+// Hill 2×2
+function hill2x2(text, keyStr, decrypt = false) {
+  text = cleanText(text);
+  if (text.length % 2 !== 0) text += 'X';
+  let k = keyStr.split(',').map(n => Number(n.trim()));
+  if (k.length !== 4 || k.some(isNaN)) throw new Error("Hill 2×2: 4 angka dipisah koma");
+  let det = mod(k[0]*k[3] - k[1]*k[2]);
+  let detInv = modInverse(det);
+  let mat = decrypt ? [
+    mod(k[3] * detInv),
+    mod(-k[1] * detInv),
+    mod(-k[2] * detInv),
+    mod(k[0] * detInv)
+  ] : k;
+  let result = "";
+  for (let i = 0; i < text.length; i += 2) {
+    let a = text.charCodeAt(i) - 65;
+    let b = text.charCodeAt(i + 1) - 65;
+    let x = mod(mat[0]*a + mat[1]*b);
+    let y = mod(mat[2]*a + mat[3]*b);
+    result += String.fromCharCode(x + 65) + String.fromCharCode(y + 65);
+  }
+  return result;
+}
+
+// Hill Generic (enkripsi semua ukuran, dekripsi hanya 2×2)
+function hillGeneric(text, keyStr, size, decrypt = false) {
+  text = cleanText(text);
+  const n = size;
+  const k = keyStr.split(',').map(n => Number(n.trim()));
+  if (k.length !== n * n || k.some(isNaN)) {
+    throw new Error(`Hill ${n}×${n} harus tepat ${n*n} angka`);
+  }
+  if (decrypt && n > 2) {
+    throw new Error(`Dekripsi Hill ${n}×${n} belum didukung (hanya enkripsi)`);
+  }
+  if (text.length % n !== 0) text += 'X'.repeat(n - text.length % n);
+  let result = "";
+  for (let i = 0; i < text.length; i += n) {
+    let vec = Array.from({length: n}, (_, j) => text.charCodeAt(i + j) - 65);
+    let out = Array(n).fill(0);
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        out[r] = mod(out[r] + k[r * n + c] * vec[c]);
+      }
+    }
+    result += out.map(v => String.fromCharCode(v + 65)).join('');
+  }
+  return result;
+}
+
+// Enigma
+const ROTORS = [
+  { wiring: "EKMFLGDQVZNTOWYHXUSPAIBRCJ", notch: 16 },
+  { wiring: "AJDKSIRUXBLHWTMCQGZNPYFVOE", notch: 4 },
+  { wiring: "BDFHJLCPRTXVZNYEIWGAKMUSQO", notch: 21 }
+];
+const REFLECTOR_B = "YRUHQSLDPXNGOKMIEBFZCWVJAT";
+
+function enigma(text, keyStr) {
+  text = cleanText(text);
+  const positions = keyStr.split(',').map(n => Number(n.trim()));
+  if (positions.length !== 3 || positions.some(p => isNaN(p) || p < 0 || p > 25)) {
+    throw new Error("Enigma key: 3 angka 0–25 (contoh: 0,17,4)");
+  }
+  let [pos1, pos2, pos3] = positions.map(p => mod(p));
+  let result = "";
+  for (let char of text) {
+    let x = char.charCodeAt(0) - 65;
+    pos3 = mod(pos3 + 1);
+    if (pos3 === ROTORS[2].notch) pos2 = mod(pos2 + 1);
+    if (pos2 === ROTORS[1].notch) {
+      pos2 = mod(pos2 + 1);
+      pos1 = mod(pos1 + 1);
+    }
+    let p = mod(x + pos3);
+    p = mod(ROTORS[2].wiring.charCodeAt(p) - 65 - pos3);
+    p = mod(p + pos2);
+    p = mod(ROTORS[1].wiring.charCodeAt(p) - 65 - pos2);
+    p = mod(p + pos1);
+    p = mod(ROTORS[0].wiring.charCodeAt(p) - 65 - pos1);
+    p = REFLECTOR_B.charCodeAt(p) - 65;
+    p = mod(p + pos1);
+    p = mod(ROTORS[0].wiring.indexOf(String.fromCharCode(p + 65)) - pos1);
+    p = mod(p + pos2);
+    p = mod(ROTORS[1].wiring.indexOf(String.fromCharCode(p + 65)) - pos2);
+    p = mod(p + pos3);
+    p = mod(ROTORS[2].wiring.indexOf(String.fromCharCode(p + 65)) - pos3);
+    result += String.fromCharCode(mod(p) + 65);
+  }
+  return result;
+}
+
+// Proses utama (encrypt/decrypt)
+function process(mode) {
+  const cipher = document.getElementById("cipher").value;
+  const text = document.getElementById("text").value;
+  const key = document.getElementById("key").value.trim();
+  let result = "";
+  const isDecrypt = mode === 'decrypt';
+
+  try {
+    if (cipher === "vigenere") result = vigenere(text, key, isDecrypt);
+    else if (cipher === "affine") result = affine(text, key, isDecrypt);
+    else if (cipher === "playfair") result = playfair(text, key, isDecrypt);
+    else if (cipher === "hill") result = hill2x2(text, key, isDecrypt);
+    else if (cipher === "hill3") result = hillGeneric(text, key, 3, isDecrypt);
+    else if (cipher === "hill4") result = hillGeneric(text, key, 4, isDecrypt);
+    else if (cipher === "hill5") result = hillGeneric(text, key, 5, isDecrypt);
+    else if (cipher === "enigma") result = enigma(text, key);  // simetris
+    else result = "Pilih cipher terlebih dahulu";
+  } catch (e) {
+    result = "Error: " + e.message;
+  }
+
+  document.getElementById("result").innerText = result || "(kosong)";
+}
+</script>
+</body>
+</html>
